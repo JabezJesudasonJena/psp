@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    env_file: .env
+    ports:
+      - "3000:3000"
+    command: npm run dev
+    restart: on-failure
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+  
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER : test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: test
+    volumes:
+      - pspg:/var/lib/postgresql/data
+      - ./src/db/query.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+  redis:
+    image: redis:alpine
+    restart: always
+    ports:
+      - '6379:6379'
+volumes:
+  pspg:
